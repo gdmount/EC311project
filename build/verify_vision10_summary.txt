@@ -1,0 +1,1 @@
+Vision10 verify start Tue Dec 01 16:03:31 -0500 2026  root=C:/Users/gaoqian/Desktop/ChiikawaVision_BoardTest/M-CNN-NPU

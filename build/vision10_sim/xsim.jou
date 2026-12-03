@@ -1,0 +1,25 @@
+#-----------------------------------------------------------
+# xsim v2024.1 (64-bit)
+# SW Build 5076996 on Wed May 22 18:37:14 MDT 2024
+# IP Build 5075265 on Wed May 22 21:45:21 MDT 2024
+# SharedData Build 5076995 on Wed May 22 18:29:18 MDT 2024
+# Start of session at: Tue Dec  1 16:03:38 2026
+# Process ID: 24628
+# Current directory: C:/Users/gaoqian/Desktop/ChiikawaVision_BoardTest/M-CNN-NPU/build/vision10_sim
+# Command line: xsim.exe -log xsim_result.log -mode tcl -source {xsim.dir/npu_top_tb/xsim_script.tcl}
+# Log file: C:/Users/gaoqian/Desktop/ChiikawaVision_BoardTest/M-CNN-NPU/build/vision10_sim/xsim_result.log
+# Journal file: C:/Users/gaoqian/Desktop/ChiikawaVision_BoardTest/M-CNN-NPU/build/vision10_sim\xsim.jou
+# Running On        :ECE-PHO115-03
+# Platform          :Windows Server 2016 or Windows 10
+# Operating System  :19045
+# Processor Detail  :12th Gen Intel(R) Core(TM) i7-12700K
+# CPU Frequency     :3610 MHz
+# CPU Physical cores:12
+# CPU Logical cores :20
+# Host memory       :16853 MB
+# Swap memory       :10140 MB
+# Total Virtual     :26993 MB
+# Available Virtual :3830 MB
+#-----------------------------------------------------------
+source xsim.dir/npu_top_tb/xsim_script.tcl
+run -all
