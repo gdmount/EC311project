@@ -1,5 +1,17 @@
-# EC311project
-For EC311 project, nothing here right now.
+# EC311 Project: Image Processing and Recognition using FPGA
+
+Team Members
+
+### Project Demo Link:
 
 
-This is a testing for pushing
+### Overview:
+
+
+### How to run:
+
+
+### Code structure overview:
+
+
+### Anything else relevant:
