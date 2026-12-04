@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChiikawaVision</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffafb,#1c1720);--card:light-dark(#ffffff,#262029);--ink:light-dark(#2b2540,#f4eef6);--mute:light-dark(#6f6681,#b5abbd);--line:light-dark(#f1dce3,#3b3240);--pink:light-dark(#ff7aa2,#ff8fb1);--pinksoft:light-dark(#ffe3ec,#4a2836);--mint:light-dark(#1f9d74,#5fd3a8);--bad:light-dark(#d43c3c,#ff7b7b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "M PLUS Rounded 1c",system-ui,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.05;margin:0;text-wrap:balance}
+button,select,input{font:inherit;color:inherit}
+button{min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--pink);background:var(--pink);color:#fff;font-weight:800;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--pinksoft);padding:22px 0}
+.top .wrap{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between}
+.top h1{font-size:34px;font-weight:800}
+.top h1 span{color:var(--pink)}
+.top p{margin:4px 0 0;color:var(--mute);font-size:15px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--mute)}
+.dot.on{background:var(--mint)}.dot.err{background:var(--bad)}
+.note{margin:10px 0 0;font-size:14px;color:var(--mute)}
+.note.warn{color:var(--bad)}
+</style>
+<header class="top"><div class="wrap">
+  <div>
+    <h1>Chiikawa<span>Vision</span></h1>
+    <p>For the Nexys A7-100T · 56×56 RGB565 input</p>
+  </div>
+  <div class="ctl">
+    <button id="connect">Connect board</button>
+    <span class="pill"><span class="dot" id="dot"></span><span id="status">Not connected</span></span>
+  </div>
+</div>
+<div class="wrap"><p class="note" id="modeNote"></p></div>
+</header>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;padding-block:28px}
+@media(max-width:820px){.main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:20px}
+.drop{position:relative;display:grid;place-items:center;aspect-ratio:1;border:3px dashed var(--pink);border-radius:20px;background:var(--pinksoft);cursor:pointer;overflow:hidden;text-align:center}
+.drop.over{border-style:solid}
+.drop img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--card)}
+.drop .hint{padding:20px;font-weight:700}
+.drop .hint small{display:block;font-weight:400;color:var(--mute);margin-top:6px;font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+</style>
+<main class="wrap main">
+  <section class="card" aria-label="Input image">
+    <label class="drop" id="drop" for="file">
+      <div class="hint" id="hint">Drop an image here, or click to choose<small>PNG, JPG, WebP or BMP</small></div>
+      <img id="preview" alt="" hidden>
+    </label>
+    <input type="file" id="file" accept=".png,.jpg,.jpeg,.webp,.bmp,image/*" multiple hidden>
+    <div class="row">
+      <button id="again" class="ghost" disabled>Run again</button>
+    </div>
+  </section>
+
+<style>
+.prog h2{font-size:20px}
+.bar{height:16px;border-radius:999px;background:var(--pinksoft);overflow:hidden;margin:12px 0 6px}
+.bar i{display:block;height:100%;width:0;background:var(--pink);border-radius:999px;transition:width .15s linear}
+.pct{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
+.pct b{color:var(--ink);font-size:18px;font-variant-numeric:tabular-nums}
+.steps{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:6px;font-size:15px}
+.steps li{display:flex;gap:10px;align-items:baseline;color:var(--mute)}
+.steps li::before{content:"";flex:none;width:12px;height:12px;border-radius:50%;border:2px solid var(--line);transform:translateY(1px)}
+.steps li.run{color:var(--ink);font-weight:700}.steps li.run::before{border-color:var(--pink);background:var(--pinksoft)}
+.steps li.ok{color:var(--ink)}.steps li.ok::before{border-color:var(--mint);background:var(--mint)}
+.steps li.fail{color:var(--bad)}.steps li.fail::before{border-color:var(--bad);background:var(--bad)}
+.steps li span{margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
+.res{margin-top:20px}
+.win{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.win h2{font-size:clamp(34px,6vw,52px);font-weight:800;color:var(--pink)}
+.win .big{font-size:clamp(28px,4vw,40px);font-weight:800;font-variant-numeric:tabular-nums}
+.check{margin:8px 0 0;font-size:15px}
+.check.ok{color:var(--mint)}.check.bad{color:var(--bad)}
+.bars{display:grid;gap:8px;margin-top:16px}
+.cr{display:grid;grid-template-columns:7.2em minmax(0,1fr) 4.2em;gap:10px;align-items:center;font-size:15px}
+.cr .t{height:22px;border-radius:999px;background:var(--bg);border:1px solid var(--line);overflow:hidden}
+.cr .t i{display:block;height:100%;border-radius:999px;transition:width .45s ease}
+.cr .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.cr .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cr small{display:block;font-size:13px;color:var(--mute);font-weight:400}
+.empty{color:var(--mute);margin:16px 0 0}
+</style>
+  <section class="card prog" aria-live="polite">
+    <h2 id="phase">Waiting for an image</h2>
+    <div class="bar"><i id="barFill"></i></div>
+    <ol class="steps" id="steps"></ol>
+    <div class="res" id="res"><p class="empty">Connect the board, then drop an image to start image processing.</p></div>
+  </section>
+</main>
+
+<style>
+.hist{padding-bottom:40px}
+.hist .head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.hist h2{font-size:22px}
+table{width:100%;border-collapse:collapse;font-size:15px;background:var(--card);border-radius:16px;overflow:hidden}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--mute);font-weight:700}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.m-ok{color:var(--mint);font-weight:700}td.m-bad{color:var(--bad);font-weight:700}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-7.5em;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<section class="wrap hist">
+  <div class="head">
+    <h2>This session</h2>
+    <div class="row" style="margin:0"><span class="pill" id="summary"></span><button class="ghost" id="copy" disabled>Copy as CSV</button></div>
+  </div>
+  <table class="stack"><thead><tr><th>Image</th><th>Prediction</th><th>Confidence</th><th>Score</th><th>Inference</th><th>Board vs twin</th></tr></thead><tbody id="hbody"><tr><td colspan="6" style="color:var(--mute)">No images yet.</td></tr></tbody></table>
+</section>
+
+<script type="application/json" id="weights">/*WEIGHTS*/</script>
+<script>
+/*TWIN*/
+/*RESIZE*/
+{
+const CLASSES=["chiikawa","hachiware","usagi","momonga","rakko","kurimanju","shisa","furuhonya","yoroi","other"];
+const COLORS=["#ff8fb1","#6aa8ff","#f5c542","#b48cf2","#4fc1c9","#b5835a","#ff9a4d","#8fb573","#8c9aab","#a9a2b3"];
+const CLOCK_HZ=50e6,BAUD=1000000;
+const $=id=>document.getElementById(id);
+const model=loadModel(JSON.parse($('weights').textContent));
+let port=null,reader=null,rxBuf=[],busy=false,lastFile=null,T=8000;
+const history=[];
+
+/* ---------- mode + serial ---------- */
+const hasSerial='serial' in navigator;
+function setStatus(t,cls){$('status').textContent=t;$('dot').className='dot'+(cls?' '+cls:'')}
+function initNote(){
+  const n=$('modeNote');n.className='note';
+  if(!hasSerial){n.textContent='This browser cannot reach USB serial ports. Open ui\\index.html (or open_ui.cmd) in Chrome or Edge on the PC the board is plugged into.';n.className='note warn';setStatus('Serial unavailable','err');$('connect').disabled=true}
+  else n.textContent='Program the board first (LED0 blinks). Click Connect board and choose the higher-numbered COM port.';
+}
+
+
+async function connect(){
+  try{
+    if(port){await disconnect();return}
+    port=await navigator.serial.requestPort();
+    await port.open({baudRate:BAUD,bufferSize:16384});
+    readLoop();
+    $('connect').textContent='Disconnect';setStatus('Board connected at '+BAUD.toLocaleString()+' baud','on');
+  }catch(e){port=null;setStatus(e.name==='NotFoundError'?'No port chosen':'Could not open port: '+e.message,'err')}
+}
+async function disconnect(){
+  try{if(reader){await reader.cancel();reader=null}await port.close()}catch(e){}
+  port=null;$('connect').textContent='Connect board';setStatus('Not connected','')
+}
+async function readLoop(){
+  while(port&&port.readable){
+    reader=port.readable.getReader();
+    try{for(;;){const {value,done}=await reader.read();if(done)break;for(const b of value)rxBuf.push(b)}}
+    catch(e){}finally{reader.releaseLock()}
+    if(!port)break;
+  }
+}
+$('connect').onclick=connect;
+
+async function boardInfer(pixels,onUpload){
+  const pkt=new Uint8Array(2+pixels.length*2);pkt[0]=0xA5;pkt[1]=0x5A;
+  for(let i=0;i<pixels.length;i++){pkt[2+2*i]=pixels[i]&255;pkt[3+2*i]=pixels[i]>>8}
+  rxBuf=[];
+  const w=port.writable.getWriter();
+  try{for(let o=0;o<pkt.length;o+=512){await w.write(pkt.subarray(o,Math.min(o+512,pkt.length)));onUpload(Math.min(o+512,pkt.length),pkt.length)}}
+  finally{w.releaseLock()}
+  const t0=performance.now();
+  while(rxBuf.length<12){if(performance.now()-t0>2000)throw new Error(`only received ${rxBuf.length} bytes (expected 12). Check the port, and that the board has the 1 Mbaud bitstream.`);await new Promise(r=>setTimeout(r,2))}
+  const r=rxBuf.slice(0,12);
+  if(r[0]!==0x55||r[1]!==0x56)throw new Error('bad header '+r.map(b=>b.toString(16).padStart(2,'0')).join(' '));
+  if((r.slice(0,11).reduce((a,b)=>a+b,0)&255)!==r[11])throw new Error('checksum error: the board may have the old 115200-baud bitstream');
+  const dv=new DataView(Uint8Array.from(r).buffer);
+  return {cls:r[2],score:dv.getInt32(3,true),cycles:dv.getUint32(7,true)};
+}
+
+/* ---------- preprocessing (matches code/preprocess.py) ---------- */
+async function loadPixels(file){
+  const bmp=await createImageBitmap(file,{colorSpaceConversion:'none',premultiplyAlpha:'none'});
+  const w=bmp.width,h=bmp.height,cv=document.createElement('canvas');cv.width=w;cv.height=h;
+  const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(bmp,0,0);
+  const d=cx.getImageData(0,0,w,h).data;let rgb=new Uint8Array(w*h*3);
+  for(let i=0,j=0;i<w*h;i++,j+=4){rgb[i*3]=d[j];rgb[i*3+1]=d[j+1];rgb[i*3+2]=d[j+2]}
+  let s=w;
+  if(w!==h){ // square_pad with mean edge colour
+    const sum=[0,0,0];let n=0;const add=(x,y)=>{const k=(y*w+x)*3;sum[0]+=rgb[k];sum[1]+=rgb[k+1];sum[2]+=rgb[k+2];n++};
+    for(let x=0;x<w;x++){add(x,0);add(x,h-1)}for(let y=0;y<h;y++){add(0,y);add(w-1,y)}
+    const fill=sum.map(v=>Math.trunc(v/n));s=Math.max(w,h);const sq=new Uint8Array(s*s*3);
+    for(let i=0;i<s*s;i++){sq[i*3]=fill[0];sq[i*3+1]=fill[1];sq[i*3+2]=fill[2]}
+    const ox=(s-w)>>1,oy=(s-h)>>1;
+    for(let y=0;y<h;y++)sq.set(rgb.subarray(y*w*3,(y+1)*w*3),((y+oy)*s+ox)*3);
+    rgb=sq;
+  }
+  const r224=s===224?rgb:pilResize(rgb,s,s,224,224);
+  const px=new Uint16Array(3136);
+  for(let by=0;by<56;by++)for(let bx=0;bx<56;bx++){let r=0,g=0,b=0;
+    for(let y=0;y<4;y++)for(let x=0;x<4;x++){const k=((by*4+y)*224+bx*4+x)*3;r+=r224[k]>>3;g+=r224[k+1]>>2;b+=r224[k+2]>>3}
+    px[by*56+bx]=((r>>4)<<11)|((g>>4)<<5)|(b>>4)}
+  return px;
+}
+
+/* ---------- progress UI ---------- */
+let steps=[];
+function setSteps(names){steps=names;$('steps').innerHTML=names.map((n,i)=>`<li id="st${i}">${n}<span></span></li>`).join('')}
+function step(i,state,txt){const li=$('st'+i);if(!li)return;li.className=state;if(txt!==undefined)li.lastChild.textContent=txt}
+function progress(p,phase,detail){
+  const v=Math.max(0,Math.min(100,p));$('barFill').style.width=v+'%';
+  if(phase)$('phase').textContent=phase;
+}
+const frame=()=>new Promise(r=>requestAnimationFrame(()=>r()));
+
+function softmax(s){const z=s.map(v=>v/T),m=Math.max(...z),e=z.map(v=>Math.exp(v-m)),t=e.reduce((a,b)=>a+b,0);return e.map(v=>v/t*100)}
+const fmtPct=p=>p>=99.95?'>99.9%':p<0.05?'<0.1%':p.toFixed(1)+'%';
+let lastScores=null,lastBoard=null;
+function renderResult(){
+  if(!lastScores)return;
+  const pct=softmax(lastScores),order=pct.map((p,i)=>i).sort((a,b)=>pct[b]-pct[a]),top=lastBoard?lastBoard.cls:order[0];
+  let check='';
+  if(lastBoard){
+    {const twinTop=order[0],same=lastBoard.cls===twinTop&&lastBoard.score===lastScores[twinTop];
+      const name=lastBoard.cls<CLASSES.length?CLASSES[lastBoard.cls]:'timeout ('+lastBoard.cls+')';
+      check=same?`<p class="check ok">✓ Board says ${name} (score ${lastBoard.score.toLocaleString()}), bit-exact with the twin · inference ${(lastBoard.cycles/CLOCK_HZ*1e3).toFixed(1)} ms</p>`
+               :`<p class="check bad">✗ Board says ${name} (score ${lastBoard.score.toLocaleString()}) but the twin says ${CLASSES[twinTop]} (${lastScores[twinTop].toLocaleString()}); the bars below come from the twin</p>`}
+  }
+  $('res').innerHTML=`<div class="win"><h2>${CLASSES[top]}</h2><span class="big">${fmtPct(pct[top])}</span></div>${check}
+  <div class="bars">${order.map(i=>`<div class="cr"><span class="nm">${CLASSES[i]}<small>${lastScores[i].toLocaleString()}</small></span><span class="t"><i style="width:${pct[i].toFixed(2)}%;background:${COLORS[i]}"></i></span><span class="n">${fmtPct(pct[i])}</span></div>`).join('')}</div>`;
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+/* ---------- one image ---------- */
+async function run(file){
+  lastFile=file;$('again').disabled=false;
+  const url=URL.createObjectURL(file);$('preview').src=url;$('preview').hidden=false;$('hint').hidden=true;
+  if(!port){$('res').innerHTML='<p class="check bad">Connect the board first: click Connect board and choose the COM port.</p>';progress(0,'Board not connected','Nothing was sent');$('steps').innerHTML='';return null}
+  $('res').innerHTML='<p class="empty">Working…</p>';lastBoard=null;
+  setSteps(['Preprocess image','Upload 6,274 bytes over UART','FPGA inference','Check against integer twin']);
+  progress(0,'Processing '+file.name,'Preprocessing');step(0,'run');await frame();
+  let px;
+  try{px=await loadPixels(file)}catch(e){step(0,'fail','failed');progress(0,'Could not read that image',e.message);return null}
+  step(0,'ok','3,136 px');
+  let scores,board;
+  progress(10,null,'Uploading to the board');step(1,'run');
+  try{
+    const t0=performance.now();
+    const pending=boardInfer(px,(sent,total)=>{const f=sent/total;progress(10+80*f,null,`Uploading · ${sent.toLocaleString()} / ${total.toLocaleString()} bytes`);step(1,'run',Math.round(f*100)+'%');
+      if(sent===total){step(1,'ok','done');step(2,'run','waiting');progress(92,null,'FPGA is running the network')}});
+    scores=twinScores(px,model);
+    board=await pending;board.rt=performance.now()-t0;
+    if(board.cls>=CLASSES.length)throw new Error('the FPGA timed out (class 0x'+board.cls.toString(16)+')');
+  }catch(e){
+    for(let i=1;i<4;i++){const li=$('st'+i);if(li&&li.className!=='ok'){step(i,'fail','failed');break}}
+    progress(100,'Board did not answer','No result');
+    $('res').innerHTML=`<p class="check bad">Board error: ${esc(e.message)}</p>`;
+    lastScores=null;history.unshift({name:file.name,error:e.message});renderHistory();return null;
+  }
+  step(2,'ok',(board.cycles/CLOCK_HZ*1e3).toFixed(1)+' ms');
+  const twinTop=scores.indexOf(Math.max(...scores)),same=board.cls===twinTop&&board.score===scores[twinTop];
+  step(3,same?'ok':'fail',same?'bit-exact':'mismatch');
+  progress(100,'Done',`Round trip ${Math.round(board.rt)} ms`);
+  lastScores=scores;lastBoard=board;renderResult();
+  history.unshift({name:file.name,scores,board,top:board.cls});renderHistory();
+  return true;
+}
+
+/* ---------- history ---------- */
+function renderHistory(){
+  if(!history.length)return;
+  let ok=0,cmp=0;
+  $('hbody').innerHTML=history.map(h=>{
+    if(h.error){cmp++;return `<tr><td data-l="Image">${esc(h.name)}</td><td data-l="Prediction">—</td><td class="num" data-l="Confidence"></td><td class="num" data-l="Score"></td><td class="num" data-l="Inference"></td><td class="m-bad" data-l="Board vs twin">board error</td></tr>`}
+    const pct=softmax(h.scores);let m='—',mc='';
+    if(h.board){cmp++;if(h.board.error){m='board error';mc='m-bad'}else{const s=h.board.cls===h.top&&h.board.score===h.scores[h.top];if(s)ok++;m=s?'✓ bit-exact':'✗ mismatch';mc=s?'m-ok':'m-bad'}}
+    const inf=h.board&&!h.board.error?(h.board.cycles/CLOCK_HZ*1e3).toFixed(1)+' ms':'browser';
+    return `<tr><td data-l="Image">${esc(h.name)}</td><td data-l="Prediction"><b>${CLASSES[h.top]}</b></td><td class="num" data-l="Confidence">${fmtPct(pct[h.top])}</td><td class="num" data-l="Score">${h.scores[h.top].toLocaleString()}</td><td class="num" data-l="Inference">${inf}</td><td class="${mc}" data-l="Board vs twin">${m}</td></tr>`}).join('');
+  $('summary').textContent=cmp?`${ok}/${cmp} bit-exact with the twin`:`${history.length} image${history.length>1?'s':''}`;
+  $('copy').disabled=false;
+}
+$('copy').onclick=async()=>{
+  const rows=['file,prediction,class_id,score,confidence_pct,board_class,board_score,inference_ms,match'];
+  for(const h of [...history].reverse()){if(h.error){rows.push(h.name.replace(/,/g,' ')+',error,,,,,,,');continue}const p=softmax(h.scores)[h.top],b=h.board&&!h.board.error?h.board:null;
+    rows.push([h.name.replace(/,/g,' '),CLASSES[h.top],h.top,h.scores[h.top],p.toFixed(2),b?b.cls:'',b?b.score:'',b?(b.cycles/CLOCK_HZ*1e3).toFixed(2):'',b?(b.cls===h.top&&b.score===h.scores[h.top]):''].join(','))}
+  try{await navigator.clipboard.writeText(rows.join('\n'));$('copy').textContent='Copied'}catch(e){$('copy').textContent='Copy blocked'}
+  setTimeout(()=>$('copy').textContent='Copy as CSV',1500);
+};
+
+/* ---------- input ---------- */
+async function runMany(files){
+  if(busy)return;busy=true;$('again').disabled=true;
+  const list=[...files].filter(f=>/\.(png|jpe?g|webp|bmp)$/i.test(f.name)||f.type.startsWith('image/'));
+  for(const f of list)await run(f);
+  busy=false;$('again').disabled=!lastFile;
+}
+$('file').onchange=e=>{runMany(e.target.files);e.target.value=''};
+const drop=$('drop');
+drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over')});
+drop.addEventListener('dragleave',()=>drop.classList.remove('over'));
+drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');runMany(e.dataTransfer.files)});
+$('again').onclick=()=>lastFile&&runMany([lastFile]);
+initNote();
+if(hasSerial)navigator.serial.addEventListener('disconnect',e=>{if(port&&e.target===port){port=null;$('connect').textContent='Connect board';setStatus('Board unplugged','err')}});
+}
+</script>
+</body>
+</html>
