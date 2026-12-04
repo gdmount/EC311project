@@ -1,0 +1,15 @@
+Vision10 verify start Thu Dec 03 16:23:27 -0500 2026  root=X:/Desktop/311Lab/ChiikawaVision/M-CNN-NPU
+1 npu_top_tb (239 s): PASS 25 RGB56 cases, 10 classes: all feature maps, scores and decisions match the integer twin
+2 uart_npu_top_tb (747 s): PASS garbage bytes, bad header and partial frame ignored
+PASS UART board: 25 images sent over UART, all replies match the integer twin
+3 build 成功 (275 s): release/chiikawa10_56_uart/uart_npu_top.bit
+  setup WNS/hold WHS: 4.405 / 0.008 ns
+  utilization:
+| Slice LUTs              | 27429 |     0 |          0 |     63400 | 43.26 |
+| Slice Registers         | 27945 |     0 |          0 |    126800 | 22.04 |
+| Slice Registers                            | 27945 |     0 |          0 |    126800 | 22.04 |
+| Block RAM Tile    |   55 |     0 |          0 |       135 | 40.74 |
+| DSPs      |    0 |     0 |          0 |       240 |  0.00 |
+  DRC/methodology: Violations found: 28  |  Violations found: 1
+  power: | Total On-Chip Power (W)  | 0.451        |
+Vision10 verify end Thu Dec 03 16:44:43 -0500 2026
