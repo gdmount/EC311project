@@ -1,12 +1,12 @@
 # EC311 Project: Image Processing and Recognition using FPGA
 
-Team Members
+Team Members: Carson Huang, David Gao, Vivian Liu, Bing Ling Wu 
 
 ## Project Demo Link:
 
 
 ## Overview:
-
+ChiikawaVision is an image classifier project which runs a convolutional neural network using the Nexys A7-100T FPGA. The project has 10 classes, 9 of which are characters from Chiikawa, and 1 for "others". 
 
 ## How to run
 1. Download the project as a ZIP file and extract all files.
@@ -23,4 +23,5 @@ Team Members
 ## Code structure overview:
 
 
-## Anything else relevant:
+## Others:
+Credit: the NPU core is based on the open-source [M-CNN-NPU](https://github.com/xiaomi0530/M-CNN-NPU).
