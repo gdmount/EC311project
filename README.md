@@ -7,6 +7,7 @@ Team Members: Carson Huang, David Gao, Vivian Liu, Bing Ling Wu
 
 ## Overview:
 ChiikawaVision is an image classifier project which runs a convolutional neural network (CNN) in hardware using the Nexys A7-100T FPGA. This program has 10 classes, nine of which are characters from Chiikawa, and one for "others". 
+
 The project also has an user-friendly PC web interface, which the users can input any image. Afterwards, the PC will send a shrunken version of the image (56 x 56 pixels) and sends it to the board over UART. The FPGA will then run the network, classify the image in about 4.3 ms, and then send back the results. The same web interface will display all the results for each classes in confidence percentage. Every answer from the board is checked bit for bit against a software model of the same network to confirm the hardware is correct.
 
 
