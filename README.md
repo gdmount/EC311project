@@ -2,7 +2,7 @@
 
 Team Members: Carson Huang, David Gao, Vivian Liu, Bing Ling Wu 
 
-## Project Demo Link:
+## Project Demo Link: https://youtu.be/ZN_irhZBVY4
 
 
 ## Overview:
